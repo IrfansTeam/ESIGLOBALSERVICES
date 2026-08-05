@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ESI Global Services{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .dashboard-card-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dashboard-card-header h3 {
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dashboard-card-body {
+        padding: 25px;
+    }
+
+    .post-item {
+        padding: 15px;
+        border-radius: 12px;
+        background: var(--light);
+        margin-bottom: 12px;
+        border-left: 4px solid var(--primary);
+    }
+
+    .post-item h4 {
+        color: var(--dark);
+        font-size: 0.95rem;
+        margin-bottom: 5px;
+    }
+
+    .post-item p {
+        color: var(--gray);
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+
+    .post-item small {
+        color: var(--gray);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: var(--gray);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .category-select {
+        width: 100%;
+    }
+
+    .member-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--light);
+        margin-bottom: 10px;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.3s;
+    }
+
+    .member-card:hover {
+        background: #e2e8f0;
+    }
+
+    .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .member-info h4 {
+        font-size: 0.9rem;
+        color: var(--dark);
+    }
+
+    .member-info p {
+        font-size: 0.8rem;
+        color: var(--gray);
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Post Skill Form -->
+    <div class="dashboard-card fade-in">
+        <div class="dashboard-card-header">
+            <h3><i class="fas fa-plus-circle" style="color: var(--success);"></i> Post a Skill</h3>
+        </div>
+        <div class="dashboard-card-body">
+            <form method="POST" action="{{ url_for('post_skill') }}">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g., Web Development, Graphic Design..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-control category-select" required>
+                        <option value="">Select Category</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Design">Design</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Writing">Writing</option>
+                        <option value="Consulting">Consulting</option>
+                        <option value="Education">Education</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" placeholder="Describe your skill or service..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-paper-plane"></i> Post Skill
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Posts -->
+    <div class="dashboard-card fade-in">
+        <div class="dashboard-card-header">
+            <h3><i class="fas fa-clipboard-list" style="color: var(--primary);"></i> My Posts</h3>
+        </div>
+        <div class="dashboard-card-body">
+            {% if my_posts %}
+                {% for post in my_posts %}
+                <div class="post-item">
+                    <h4>{{ post.title }}</h4>
+                    <p>{{ post.description[:80] }}{% if post.description|length > 80 %}...{% endif %}</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <small><i class="fas fa-tag"></i> {{ post.category }} | {{ post.created_at }}</small>
+                        <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display: inline;" onsubmit="return confirm('Delete this post?')">
+                            <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 10px; font-size: 0.75rem;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>No posts yet. Create your first skill post!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Community Feed -->
+<div class="dashboard-card fade-in" style="margin-top: 25px;">
+    <div class="dashboard-card-header">
+        <h3><i class="fas fa-globe" style="color: var(--info);"></i> Community Feed</h3>
+    </div>
+    <div class="dashboard-card-body">
+        {% if all_posts %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                {% for post in all_posts %}
+                <div class="post-item">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                        <div class="member-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">{{ post.full_name[0] if post.full_name else post.username[0] }}</div>
+                        <div>
+                            <h4 style="font-size: 0.85rem;">{{ post.full_name or post.username }}</h4>
+                            <small style="font-size: 0.75rem;">{{ post.created_at }}</small>
+                        </div>
+                    </div>
+                    <h4>{{ post.title }}</h4>
+                    <p>{{ post.description[:100] }}{% if post.description|length > 100 %}...{% endif %}</p>
+                    <span style="display: inline-block; background: #dbeafe; color: var(--primary); padding: 3px 10px; border-radius: 15px; font-size: 0.75rem; font-weight: 600;">
+                        <i class="fas fa-tag"></i> {{ post.category }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <p>No community posts yet. Be the first to share!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - ESI Global Services{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        color: white;
+        padding: 40px;
+        border-radius: 20px 20px 0 0;
+        text-align: center;
+        position: relative;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 2.5rem;
+        color: var(--primary);
+        font-weight: 700;
+        border: 4px solid rgba(255,255,255,0.3);
+    }
+
+    .profile-header h2 {
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+    }
+
+    .profile-header p {
+        opacity: 0.9;
+    }
+
+    .profile-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-top: 10px;
+    }
+
+    .profile-body {
+        background: white;
+        padding: 35px;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container fade-in">
+    <div class="profile-header">
+        <div class="profile-avatar">{{ user.full_name[0] if user.full_name else user.username[0] }}</div>
+        <h2>{{ user.full_name or user.username }}</h2>
+        <p>@{{ user.username }} | {{ user.email }}</p>
+        <span class="profile-badge">
+            <i class="fas fa-{{ 'shield-alt' if user.role == 'admin' else 'user' }}"></i> 
+            {{ user.role.title() }}
+        </span>
+    </div>
+
+    <div class="profile-body">
+        <form method="POST" action="{{ url_for('profile') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ user.full_name or '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-phone"></i> Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}" placeholder="Your phone number">
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" name="location" class="form-control" value="{{ user.location or '' }}" placeholder="City, Country">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-star"></i> Skills</label>
+                <input type="text" name="skills" class="form-control" value="{{ user.skills or '' }}" placeholder="e.g., Web Design, Python, Marketing">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-info-circle"></i> Bio</label>
+                <textarea name="bio" class="form-control" placeholder="Tell us about yourself...">{{ user.bio or '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

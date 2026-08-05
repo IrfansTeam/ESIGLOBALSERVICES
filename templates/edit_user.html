@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Edit User - ESI Global Services{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .edit-header {
+        background: linear-gradient(135deg, var(--warning), #f97316);
+        color: white;
+        padding: 30px;
+        border-radius: 20px 20px 0 0;
+        text-align: center;
+    }
+
+    .edit-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .edit-body {
+        background: white;
+        padding: 35px;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-container fade-in">
+    <div class="edit-header">
+        <h2><i class="fas fa-user-edit"></i> Edit User: {{ user.username }}</h2>
+    </div>
+
+    <div class="edit-body">
+        <form method="POST" action="{{ url_for('edit_user', user_id=user.id) }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ user.full_name or '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-user-tag"></i> Role</label>
+                    <select name="role" class="form-control" required>
+                        <option value="user" {{ 'selected' if user.role == 'user' else '' }}>User</option>
+                        <option value="admin" {{ 'selected' if user.role == 'admin' else '' }}>Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-phone"></i> Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-map-marker-alt"></i> Location</label>
+                <input type="text" name="location" class="form-control" value="{{ user.location or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-star"></i> Skills</label>
+                <input type="text" name="skills" class="form-control" value="{{ user.skills or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-info-circle"></i> Bio</label>
+                <textarea name="bio" class="form-control">{{ user.bio or '' }}</textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-save"></i> Update User
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

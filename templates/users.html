@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Members - ESI Global Services{% endblock %}
+
+{% block extra_css %}
+<style>
+    .members-header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+    }
+
+    .members-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .members-header p {
+        opacity: 0.9;
+    }
+
+    .members-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .member-profile-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .member-profile-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .member-profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        color: white;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .member-profile-card h3 {
+        color: var(--dark);
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+
+    .member-profile-card .username {
+        color: var(--gray);
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    .member-profile-card .location {
+        color: var(--gray);
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+    }
+
+    .member-profile-card .skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    .skill-tag {
+        background: #dbeafe;
+        color: var(--primary);
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .member-profile-card .joined {
+        color: var(--gray);
+        font-size: 0.8rem;
+        margin-top: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="members-header fade-in">
+    <h1><i class="fas fa-users"></i> Our Community Members</h1>
+    <p>Discover talented professionals in our network</p>
+</div>
+
+<div class="members-grid">
+    {% for user in users %}
+    <a href="{{ url_for('view_user', user_id=user.id) }}" class="member-profile-card fade-in">
+        <div class="member-profile-avatar">{{ user.full_name[0] if user.full_name else user.username[0] }}</div>
+        <h3>{{ user.full_name or user.username }}</h3>
+        <p class="username">@{{ user.username }}</p>
+        {% if user.location %}
+        <p class="location"><i class="fas fa-map-marker-alt"></i> {{ user.location }}</p>
+        {% endif %}
+        {% if user.skills %}
+        <div class="skills">
+            {% for skill in user.skills.split(',')[:3] %}
+            <span class="skill-tag">{{ skill.strip() }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <p class="joined"><i class="fas fa-calendar"></i> Joined {{ user.created_at }}</p>
+    </a>
+    {% else %}
+    <div class="member-profile-card" style="grid-column: 1 / -1;">
+        <i class="fas fa-users" style="font-size: 3rem; color: var(--gray); margin-bottom: 15px;"></i>
+        <p>No members yet. Be the first to join!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

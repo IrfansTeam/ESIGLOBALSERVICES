@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - ESI Global Services{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, var(--dark), #334155);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .admin-header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+    }
+
+    .admin-header p {
+        opacity: 0.8;
+    }
+
+    .admin-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .admin-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .admin-card-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--light);
+    }
+
+    .admin-card-header h3 {
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .admin-card-body {
+        padding: 0;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btns .btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .admin-table th {
+        background: #f1f5f9;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--dark);
+        white-space: nowrap;
+    }
+
+    .admin-table td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+    .admin-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .user-details h4 {
+        font-size: 0.9rem;
+        color: var(--dark);
+    }
+
+    .user-details small {
+        color: var(--gray);
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-header fade-in">
+    <h1><i class="fas fa-shield-alt"></i> Admin Control Panel</h1>
+    <p>Manage users, monitor activity, and oversee the platform</p>
+</div>
+
+<div class="stats-grid fade-in">
+    <div class="stat-card">
+        <i class="fas fa-users" style="color: var(--primary);"></i>
+        <h3>{{ stats.total_users }}</h3>
+        <p>Total Users</p>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-user-shield" style="color: var(--warning);"></i>
+        <h3>{{ stats.admin_count }}</h3>
+        <p>Admins</p>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-user" style="color: var(--success);"></i>
+        <h3>{{ stats.user_count }}</h3>
+        <p>Regular Users</p>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-clipboard-list" style="color: var(--info);"></i>
+        <h3>{{ stats.total_posts }}</h3>
+        <p>Skill Posts</p>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <!-- Users Table -->
+    <div class="admin-card fade-in">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-users-cog" style="color: var(--primary);"></i> All Users</h3>
+        </div>
+        <div class="admin-card-body">
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Location</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar">{{ user.full_name[0] if user.full_name else user.username[0] }}</div>
+                                    <div class="user-details">
+                                        <h4>{{ user.full_name or user.username }}</h4>
+                                        <small>@{{ user.username }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="badge badge-{{ 'admin' if user.role == 'admin' else 'user' }}">
+                                    {{ user.role.title() }}
+                                </span>
+                            </td>
+                            <td>{{ user.location or '-' }}</td>
+                            <td>{{ user.created_at }}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <a href="{{ url_for('edit_user', user_id=user.id) }}" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    {% if user.id != current_user.id %}
+                                    <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this user? This cannot be undone!')">
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="admin-card fade-in">
+        <div class="admin-card-header">
+            <h3><i class="fas fa-clipboard-list" style="color: var(--success);"></i> All Skill Posts</h3>
+        </div>
+        <div class="admin-card-body">
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Posted By</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for post in posts %}
+                        <tr>
+                            <td><strong>{{ post.title }}</strong></td>
+                            <td><span class="badge badge-user">{{ post.category }}</span></td>
+                            <td>@{{ post.username }}</td>
+                            <td>{{ post.created_at }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display: inline;" onsubmit="return confirm('Delete this post?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
